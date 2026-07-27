@@ -2,13 +2,34 @@ from collections import ChainMap, defaultdict
 from itertools import chain
 import pathlib
 import re
+import urllib.request
+import mimetypes
+import shutil
 
 from cldfbench import Dataset as BaseDataset, CLDFSpec
 
+from clldutils.path import md5
 from pybtex.database import parse_string
 from pydictionaria.sfm_lib import Database as SFM
 from pydictionaria.preprocess_lib import marker_fallback_sense, merge_markers
 from pydictionaria import sfm2cldf
+
+
+def _download(oid, bsid, target, md5sum=None):
+    if (md5sum and target.exists() and md5(target) != md5sum) or (not target.exists()):
+        url = f'https://cdstar.eva.mpg.de/bitstreams/{oid}/{bsid}'
+        print(url)
+        urllib.request.urlretrieve(url, target)
+
+
+def download(d, md5sum, spec):
+    for key in {'original', 'thumbnail', 'web'}:
+        tdir = d / spec['objid']
+        tdir.mkdir(exist_ok=True, parents=True)
+        fname = spec[key]
+        if fname:
+            _download(
+                spec['objid'], fname, tdir / fname, md5sum=md5sum if key == 'original' else None)
 
 
 CROSSREF_BLACKLIST = {'xv', 'lg'}
@@ -469,7 +490,8 @@ class Dataset(BaseDataset):
 
         >>> self.raw_dir.download(url, fname)
         """
-        pass
+        for md5sum, spec in self.etc_dir.read_json('cdstar.json').items():
+            download(self.raw_dir / 'media', md5sum, spec)
 
     def cmd_makecldf(self, args):
         """
@@ -503,10 +525,7 @@ class Dataset(BaseDataset):
         else:
             sources = None
 
-        if (self.etc_dir / 'cdstar.json').exists():
-            media_catalog = self.etc_dir.read_json('cdstar.json')
-        else:
-            media_catalog = {}
+        media_catalog = self.etc_dir.read_json('cdstar.json')
 
         # preprocessing
 
@@ -530,6 +549,7 @@ class Dataset(BaseDataset):
 
             # Note: If you want to manipulate the generated CLDF tables before
             # writing them to disk, this would be a good place to do it.
+            media = list(self.iter_media(media))
 
             warn_about_inline_references(
                 entries, senses, examples, properties, cldf_log)
@@ -580,3 +600,40 @@ class Dataset(BaseDataset):
         args.writer.objects['SenseTable'] = senses
         args.writer.objects['ExampleTable'] = examples
         args.writer.objects['media.csv'] = media
+
+    def iter_media(self, media):
+        """
+        Yield rows for MediaTable.
+
+        - Copy from raw/media to cldf/media,
+        - add items for thumbnail and web scale
+        - adapt Download_URL to local file url.
+        """
+        def _make_item(p):
+            return dict(
+                ID=md5(p),
+                Name=p.name,
+                Media_Type=mimetypes.guess_type(p.name)[0],
+                Download_URL=f'{p.relative_to(self.cldf_dir)}',
+                Language_ID='tkw',
+                size=p.stat().st_size,
+            )
+
+        for item in media:
+            comps = item['Download_URL'].unsplit().split('/')
+            objid = comps[-2]
+            fname = comps[-1]
+            p = self.raw_dir / 'media' / objid / fname
+            assert p.exists()
+            target = self.cldf_dir / 'media' / objid / fname
+            target.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copy(p, target)
+            yield _make_item(target)
+
+            for name in ['thumbnail', 'web']:
+                p = p.parent / f'{name}.jpg'
+                if p.exists():
+                    target = self.cldf_dir / 'media' / objid / p.name
+                    target.parent.mkdir(exist_ok=True, parents=True)
+                    shutil.copy(p, target)
+                    yield _make_item(target)
