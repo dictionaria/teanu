@@ -16,13 +16,13 @@
         {
             "rdf:about": "https://github.com/dictionaria/teanu",
             "rdf:type": "prov:Entity",
-            "dc:created": "v1.0",
+            "dc:created": "v1.0-1-ga9d17d9",
             "dc:title": "Repository"
         },
         {
             "rdf:about": "https://github.com/glottolog/glottolog",
             "rdf:type": "prov:Entity",
-            "dc:created": "v5.3",
+            "dc:created": "v5.4",
             "dc:title": "Glottolog"
         }
     ],

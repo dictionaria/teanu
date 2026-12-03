@@ -1,36 +1,16 @@
-from collections import ChainMap, defaultdict
-from itertools import chain
-import pathlib
 import re
-import urllib.request
-import mimetypes
 import shutil
+import pathlib
+import mimetypes
+from collections import ChainMap, defaultdict
 
 from cldfbench import Dataset as BaseDataset, CLDFSpec
 
 from clldutils.path import md5
-from pybtex.database import parse_string
+from simplepybtex.database import parse_string
 from pydictionaria.sfm_lib import Database as SFM
 from pydictionaria.preprocess_lib import marker_fallback_sense, merge_markers
 from pydictionaria import sfm2cldf
-
-
-def _download(oid, bsid, target, md5sum=None):
-    if (md5sum and target.exists() and md5(target) != md5sum) or (not target.exists()):
-        url = f'https://cdstar.eva.mpg.de/bitstreams/{oid}/{bsid}'
-        print(url)
-        urllib.request.urlretrieve(url, target)
-
-
-def download(d, md5sum, spec):
-    for key in {'original', 'thumbnail', 'web'}:
-        tdir = d / spec['objid']
-        tdir.mkdir(exist_ok=True, parents=True)
-        fname = spec[key]
-        if fname:
-            _download(
-                spec['objid'], fname, tdir / fname, md5sum=md5sum if key == 'original' else None)
-
 
 CROSSREF_BLACKLIST = {'xv', 'lg'}
 CROSSREF_MARKERS = {'cf', 'mn', 'sy', 'an', 'cont', 'lv'}
@@ -483,15 +463,6 @@ class Dataset(BaseDataset):
             dir=self.cldf_dir,
             module='Dictionary',
             metadata_fname='cldf-metadata.json')
-
-    def cmd_download(self, args):
-        """
-        Download files to the raw/ directory. You can use helpers methods of `self.raw_dir`, e.g.
-
-        >>> self.raw_dir.download(url, fname)
-        """
-        for md5sum, spec in self.etc_dir.read_json('cdstar.json').items():
-            download(self.raw_dir / 'media', md5sum, spec)
 
     def cmd_makecldf(self, args):
         """
