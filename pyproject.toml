@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cldfbench_teanu"
+dependencies = [
+    "cldfbench[glottolog]",
+    "pydictionaria",
+    "simplepybtex",
+    "clldutils",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = ["pytest-cldf"]
+
+[project.entry-points."cldfbench.dataset"]
+teanu = "cldfbench_teanu:Dataset"
+
+[tool.setuptools]
+py-modules = ["cldfbench_teanu"]
+include-package-data = true
+
+[tool.pytest.ini_options]
+testpaths = ["test.py"]
+addopts = "--cldf-metadata=cldf/cldf-metadata.json"
