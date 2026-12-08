@@ -8,8 +8,8 @@ https://zenodo.org/records/24927327/files/AlexF_Solomons_map_situation_Vanikoro_
 
 <table class="unstyled" style="width: 90%; max-width:600px; margin:20px; padding:4px; border:0;">
 <tbody><tr>
-<td><a href="https://cdstar.eva.mpg.de/bitstreams/EAEA0-4ADB-CBBD-6E79-0/AlexF_Solomons_map_situation_Vanikoro_s.png" target="_blank">
-<img src="https://cdstar.eva.mpg.de/bitstreams/EAEA0-4ADB-CBBD-6E79-0/AlexF_Solomons_map_situation_Vanikoro_s.png" alt="Pacific map" title="Pacific map" border="1"></a></td>
+<td><a href="https://zenodo.org/records/24927327/files/AlexF_Solomons_map_situation_Vanikoro_s.png" target="_blank">
+<img src="https://zenodo.org/records/24927327/files/AlexF_Solomons_map_situation_Vanikoro_s.png" alt="Pacific map" title="Pacific map" border="1"></a></td>
 </tr>
 <tr style="font-style:italic;">
 <td>Fig.&nbsp;1 - Location of Vanikoro, in the eastern&nbsp;Solomons.</td>
@@ -30,8 +30,8 @@ During my fieldwork trips in Vanikoro (2005, 2012), I&nbsp;collected linguistic 
 
 <table class="unstyled" style="width: 90%; max-width:800px; margin: 20px; padding:4px; border:0;">
 <tbody><tr>
-<td><a href="https://cdstar.eva.mpg.de/bitstreams/EAEA0-B537-7F9A-3722-0/Vanikoro_toponymy_map_Francois_2005_b.jpg" target="_blank">
-<img src="https://cdstar.eva.mpg.de/bitstreams/EAEA0-B537-7F9A-3722-0/Vanikoro_toponymy_map_Francois_2005_b.jpg" alt="Vanikoro language map" title="Pacific map" border="1"></a></td>
+<td><a href="https://zenodo.org/records/24927327/files/Vanikoro_toponymy_map_Francois_2005_b.jpg" target="_blank">
+<img src="https://zenodo.org/records/24927327/files/Vanikoro_toponymy_map_Francois_2005_b.jpg" alt="Vanikoro language map" title="Pacific map" border="1"></a></td>
 </tr>
 <tr style="font-style:italic;">
 <td>Fig.&nbsp;2 - Toponymic map of Vanikoro, showing the location of its three ancient tribes. – <small>(by&nbsp;A.&nbsp;François</small>)</td>
@@ -107,8 +107,8 @@ More recent research has proposed to connect the latter group with the _Reefs �
 
 <table class="unstyled" style="width: 80%; max-width:600px; margin: 20px;padding:4px; border:0;">
 <tbody><tr>
-<td><a href="https://cdstar.eva.mpg.de/bitstreams/EAEA0-4FFC-A17F-771F-0/Wikipedia_Temotu_languages_s.png" target="_blank">
-<img src="https://cdstar.eva.mpg.de/bitstreams/EAEA0-4FFC-A17F-771F-0/Wikipedia_Temotu_languages_s.png" alt="Temotu map" title="Temotu map" border="1"></a></td>
+<td><a href="https://zenodo.org/records/24927327/files/Wikipedia_Temotu_languages_s.png" target="_blank">
+<img src="https://zenodo.org/records/24927327/files/Wikipedia_Temotu_languages_s.png" alt="Temotu map" title="Temotu map" border="1"></a></td>
 </tr>
 <tr>
 <td><i>Fig.&nbsp;3 - The languages of Temotu province (eastern&nbsp;Solomons). Except for Tikopia (east of the map) and Vaeakau-Taumako which are Polynesian, all other languages here belong to the “Temotu” subgroup of Oceanic.</i><br/><small><i>Source</i>: NordNordWest and Stefano Coretta, <a href="https://commons.wikimedia.org/wiki/File:Temotu-languages.png#/media/File:Temotu-languages.png" target="_blank">Map of Temotu languages</a> (2015), Wikimedia Commons. Based on publications by <i>Ethnologue</i>, Boerger (2007), and François (2009).</small></td>
@@ -131,8 +131,8 @@ That said, the myth of the “[_Tamate_](../units/teanu-tamate_1)” spirits tel
 
 <table class="unstyled" style="max-width: 500px; border:0; margin: 20px;">
 <tbody><tr>
-<td><a href="https://cdstar.eva.mpg.de/bitstreams/EAEA0-0C72-4DC9-4BBF-0/Tamate_dancing.jpg" target="_blank">
-<img src="https://cdstar.eva.mpg.de/bitstreams/EAEA0-0C72-4DC9-4BBF-0/Tamate_dancing.jpg" alt="Tamate dance" title="Tamate dance"></a></td>
+<td><a href="https://zenodo.org/records/24927327/files/Tamate_dancing.jpg" target="_blank">
+<img src="https://zenodo.org/records/24927327/files/Tamate_dancing.jpg" alt="Tamate dance" title="Tamate dance"></a></td>
 </tr>
 <tr style="font-style:italic;">
 <td>Fig.&nbsp;4 - The dance of the <a href="../units/teanu-tamate_1" target="_blank"><i>Tamate</i> spirits</a>, a tradition ultimately borrowed from&nbsp;Vanuatu.</td>

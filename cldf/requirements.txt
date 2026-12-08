@@ -4,7 +4,7 @@ bibtexparser==2.1.0
 bs4==0.0.2
 certifi==2026.11.20
 cldfbench==2.0.1
--e git+https://github.com/dictionaria/teanu@ecab13055e264662ae4733a53788404aa9d89632#egg=cldfbench_teanu
+-e git+https://github.com/dictionaria/teanu@6b960fb8ba69221ca4618e4bc6f41f7be8e6d297#egg=cldfbench_teanu
 cldfcatalog==1.7.0
 cldfzenodo==3.3.0
 clldutils==5.0.0
