@@ -4,8 +4,6 @@ Welcome to this **online Teanu – English dictionary**.
 
 **Teanu** is the main language spoken on **Vanikoro**, in Temotu, the easternmost province of the Solomon Islands. It has about 1000 speakers. Most of them live on Vanikoro, yet many also live in the country’s capital Honiara, on Guadalcanal island.
 
-https://zenodo.org/records/24927327/files/AlexF_Solomons_map_situation_Vanikoro_s.png?download=1
-
 <table class="unstyled" style="width: 90%; max-width:600px; margin:20px; padding:4px; border:0;">
 <tbody><tr>
 <td><a href="https://zenodo.org/records/24927327/files/AlexF_Solomons_map_situation_Vanikoro_s.png" target="_blank">
