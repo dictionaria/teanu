@@ -4,12 +4,12 @@ import pathlib
 import mimetypes
 from collections import ChainMap, defaultdict
 
-from cldfbench import Dataset as BaseDataset, CLDFSpec
 
 from clldutils.path import md5
 from simplepybtex.database import parse_string
 from pydictionaria.sfm_lib import Database as SFM
 from pydictionaria.preprocess_lib import marker_fallback_sense, merge_markers
+from pydictionaria.dataset import Dataset as BaseDataset
 from pydictionaria import sfm2cldf
 
 CROSSREF_BLACKLIST = {'xv', 'lg'}
@@ -359,8 +359,7 @@ def preprocess(entry):
 def _remove_inline_markers(val):
     if isinstance(val, str):
         return re.sub(r'\|\w+\{([^}]+)\}', r'\1', val)
-    else:
-        return val
+    return val
 
 
 def _warn_about_table(table_name, table, columns, link_regex, cldf_log):
@@ -425,53 +424,14 @@ def warn_about_inline_references(
 def remove_inline_markers(val):
     if isinstance(val, list):
         return [_remove_inline_markers(v) for v in val]
-    else:
-        return _remove_inline_markers(val)
-
-
-def clean_table(table):
-    return [
-        {k: remove_inline_markers(v) for k, v in row.items()}
-        for row in table]
-
-
-def authors_string(authors):
-    """Return formatted string of all authors."""
-    def is_primary(a):
-        return not isinstance(a, dict) or a.get('primary', True)
-
-    primary = ' and '.join(
-        a['name'] if isinstance(a, dict) else a
-        for a in authors
-        if is_primary(a))
-    secondary = ' and '.join(
-        a['name']
-        for a in authors
-        if not is_primary(a))
-    if primary and secondary:
-        return '{} with {}'.format(primary, secondary)
-    else:
-        return primary or secondary
+    return _remove_inline_markers(val)
 
 
 class Dataset(BaseDataset):
     dir = pathlib.Path(__file__).parent
     id = "teanu"
 
-    def cldf_specs(self):  # A dataset must declare all CLDF sets it creates.
-        return CLDFSpec(
-            dir=self.cldf_dir,
-            module='Dictionary',
-            metadata_fname='cldf-metadata.json')
-
     def cmd_makecldf(self, args):
-        """
-        Convert the raw data to a CLDF dataset.
-
-        >>> args.writer.objects['LanguageTable'].append(...)
-        """
-
-        # read data
 
         md = self.etc_dir.read_json('md.json')
         properties = md.get('properties') or {}
@@ -480,131 +440,36 @@ class Dataset(BaseDataset):
         language_id = md['language']['isocode']
         glottocode = md['language']['glottocode']
 
-        marker_map = ChainMap(
-            properties.get('marker_map') or {},
-            sfm2cldf.DEFAULT_MARKER_MAP)
-        entry_sep = properties.get('entry_sep') or sfm2cldf.DEFAULT_ENTRY_SEP
         sfm = SFM(
             self.raw_dir / 'db.sfm',
-            marker_map=marker_map,
-            entry_sep=entry_sep)
+            marker_map=ChainMap(properties.get('marker_map') or {}, sfm2cldf.DEFAULT_MARKER_MAP),
+            entry_sep=properties.get('entry_sep') or sfm2cldf.DEFAULT_ENTRY_SEP)
 
-        examples = sfm2cldf.load_examples(self.raw_dir / 'examples.sfm')
+        #examples = sfm2cldf.load_examples(self.raw_dir / 'examples.sfm')
 
-        if (self.raw_dir / 'sources.bib').exists():
-            sources = parse_string(self.raw_dir.read('sources.bib'), 'bibtex')
-        else:
-            sources = None
-
-        media_catalog = self.etc_dir.read_json('cdstar.json')
 
         # preprocessing
-
         sfm.visit(prepreprocess)
         sfm = reorganize(sfm)
         sfm.visit(preprocess)
 
-        # processing
-
-        with open(self.dir / 'cldf.log', 'w', encoding='utf-8') as log_file:
-            log_name = '%s.cldf' % language_id
-            cldf_log = sfm2cldf.make_log(log_name, log_file)
-
-            entries, senses, examples, media = sfm2cldf.process_dataset(
-                self.id, language_id, properties,
-                sfm, examples, media_catalog=media_catalog,
-                glosses_path=self.raw_dir / 'glosses.flextext',
-                examples_log_path=self.dir / 'examples.log',
-                glosses_log_path=self.dir / 'glosses.log',
-                cldf_log=cldf_log)
-
-            # Note: If you want to manipulate the generated CLDF tables before
-            # writing them to disk, this would be a good place to do it.
-            media = list(self.iter_media(media))
+        with self.cldf_log() as cldf_log:
+            tables = self.process_sfm(sfm, cldf_log)
+            tables.media = list(self.media_catalog.iter_media_rows(self.md.language.id))
+            self.media_catalog.add_derived_media_references(tables.senses)
 
             warn_about_inline_references(
-                entries, senses, examples, properties, cldf_log)
+                tables.entries, tables.senses, tables.examples, self.md.properties, cldf_log)
 
-            entries = clean_table(entries)
-            senses = clean_table(senses)
-            examples = clean_table(examples)
-            media = clean_table(media)
+            tables.apply(remove_inline_markers)
 
             # cldf schema
+            self.make_schema(args.writer.cldf, tables)
 
-            sfm2cldf.make_cldf_schema(
-                args.writer.cldf, properties,
-                entries, senses, examples, media)
-
-            sfm2cldf.attach_column_titles(args.writer.cldf, properties)
-
-            print(file=log_file)
-
-            entries = sfm2cldf.ensure_required_columns(
-                args.writer.cldf, 'EntryTable', entries, cldf_log)
-            senses = sfm2cldf.ensure_required_columns(
-                args.writer.cldf, 'SenseTable', senses, cldf_log)
-            examples = sfm2cldf.ensure_required_columns(
-                args.writer.cldf, 'ExampleTable', examples, cldf_log)
-            media = sfm2cldf.ensure_required_columns(
-                args.writer.cldf, 'media.csv', media, cldf_log)
-
-            entries = sfm2cldf.remove_senseless_entries(
-                senses, entries, cldf_log)
+            tables.ensure_required_columns(args.writer.cldf, cldf_log)
+            tables.remove_senseless_entries(cldf_log)
 
         # output
-
-        if sources:
-            args.writer.cldf.add_sources(sources)
-        args.writer.cldf.properties['dc:creator'] = authors_string(
-            md.get('authors') or ())
-
-        language = {
-            'ID': language_id,
-            'Name': language_name,
-            'ISO639P3code': isocode,
-            'Glottocode': glottocode,
-        }
-        args.writer.objects['LanguageTable'] = [language]
-
-        args.writer.objects['EntryTable'] = entries
-        args.writer.objects['SenseTable'] = senses
-        args.writer.objects['ExampleTable'] = examples
-        args.writer.objects['media.csv'] = media
-
-    def iter_media(self, media):
-        """
-        Yield rows for MediaTable.
-
-        - Copy from raw/media to cldf/media,
-        - add items for thumbnail and web scale
-        - adapt Download_URL to local file url.
-        """
-        def _make_item(p):
-            return dict(
-                ID=md5(p),
-                Name=p.name,
-                Media_Type=mimetypes.guess_type(p.name)[0],
-                Download_URL=f'{p.relative_to(self.cldf_dir)}',
-                Language_ID='tkw',
-                size=p.stat().st_size,
-            )
-
-        for item in media:
-            comps = item['Download_URL'].unsplit().split('/')
-            objid = comps[-2]
-            fname = comps[-1]
-            p = self.raw_dir / 'media' / objid / fname
-            assert p.exists()
-            target = self.cldf_dir / 'media' / objid / fname
-            target.parent.mkdir(exist_ok=True, parents=True)
-            shutil.copy(p, target)
-            yield _make_item(target)
-
-            for name in ['thumbnail', 'web']:
-                p = p.parent / f'{name}.jpg'
-                if p.exists():
-                    target = self.cldf_dir / 'media' / objid / p.name
-                    target.parent.mkdir(exist_ok=True, parents=True)
-                    shutil.copy(p, target)
-                    yield _make_item(target)
+        self.add_properties(args.writer.cldf)
+        args.writer.objects['LanguageTable'] = [self.md.language_row()]
+        tables.write(args.writer)

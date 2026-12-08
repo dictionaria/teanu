@@ -2,10 +2,12 @@ attrs==26.1.0
 babel==2.18.0
 bibtexparser==2.0.0b9
 bs4==0.0.2
-cdstarcat==1.6.0
 certifi==2026.6.17
 cldfbench==2.0.1
--e git+https://github.com/dictionaria/daakaka@91063809fded1d25cfc1308696e57cd415dc9b3e#egg=cldfbench_daakaka
+-e git+https://github.com/dictionaria/daakaka@9342ee3488d472d8a2bd6efe2aa8c8bb29910097#egg=cldfbench_daakaka
+-e git+https://github.com/dictionaria/hdi@0a286be9392aade7007533f7de5e81e52ee636bb#egg=cldfbench_hdi
+-e git+https://github.com/dictionaria/kalamang@483eb7e6eb8f307a6270ffb12c920d0fa6cbb955#egg=cldfbench_kalamang
+-e git+https://github.com/dictionaria/teanu@982461c9409f44b6a3e016eda4d7557dd6125e0c#egg=cldfbench_teanu
 -e git+https://github.com/dictionaria/wanukaka@fb0d4cd0047a70d0a9ac434bbce92ff63e8d6633#egg=cldfbench_wanukaka
 cldfcatalog==1.7.0
 cldfzenodo==3.3.0
@@ -27,12 +29,11 @@ openpyxl==3.1.5
 platformdirs==4.10.0
 pluggy==1.6.0
 prettytable==3.18.0
-pybtex==0.26.1
 pycdstar==1.2.2
 pycldf==2.0.2
 pyconcepticon==4.0.0
 pycountry==26.2.16
--e git+https://github.com/dictionaria/pydictionaria@1f894700af1f48abbb4708859f55d85db89eeb9c#egg=pydictionaria
+-e git+https://github.com/dictionaria/pydictionaria@51b7d8a666ef6490c4f9a92492bf784d16a7c62e#egg=pydictionaria
 pyglottolog==5.0.0
 Pygments==2.20.0
 pylatexenc==2.10

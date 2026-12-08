@@ -8,6 +8,9 @@
     "dc:bibliographicCitation": "Fran\u00e7ois, Alexandre. 2021. Teanu dictionary (Solomon Islands). Dictionaria 15. 1-1877. (Available online at https://dictionaria.clld.org/contributions/teanu)",
     "dc:conformsTo": "http://cldf.clld.org/v1.0/terms.rdf#Dictionary",
     "dc:creator": "Alexandre Fran\u00e7ois",
+    "dc:hasPart": [
+        "https://doi.org/10.5281/zenodo.24927327"
+    ],
     "dc:identifier": "https://dictionaria.clld.org/contributions/teanu",
     "dc:license": "https://creativecommons.org/licenses/by/4.0/",
     "dc:title": "Teanu dictionary (Solomon Islands)",
@@ -16,13 +19,13 @@
         {
             "rdf:about": "https://github.com/dictionaria/teanu",
             "rdf:type": "prov:Entity",
-            "dc:created": "v1.0-1-ga9d17d9",
+            "dc:created": "v1.1",
             "dc:title": "Repository"
         },
         {
             "rdf:about": "https://github.com/glottolog/glottolog",
             "rdf:type": "prov:Entity",
-            "dc:created": "v5.4",
+            "dc:created": "v5.4-9-gf625d5581f3",
             "dc:title": "Glottolog"
         }
     ],
@@ -500,7 +503,7 @@
         },
         {
             "dc:conformsTo": "http://cldf.clld.org/v1.0/terms.rdf#MediaTable",
-            "dc:extent": 333,
+            "dc:extent": 969,
             "tableSchema": {
                 "columns": [
                     {
@@ -551,11 +554,26 @@
                         "name": "Language_ID"
                     },
                     {
+                        "propertyUrl": "http://cldf.clld.org/v1.0/terms.rdf#mediaReference",
+                        "name": "Main_Entry"
+                    },
+                    {
                         "datatype": "integer",
                         "name": "size"
                     }
                 ],
                 "foreignKeys": [
+                    {
+                        "columnReference": [
+                            "Main_Entry"
+                        ],
+                        "reference": {
+                            "resource": "media.csv",
+                            "columnReference": [
+                                "ID"
+                            ]
+                        }
+                    },
                     {
                         "columnReference": [
                             "Language_ID"

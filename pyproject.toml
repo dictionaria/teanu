@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "cldfbench_teanu"
 dependencies = [
     "cldfbench[glottolog]",
-    "pydictionaria",
+    "pydictionaria>=4.0.0",
     "simplepybtex",
     "clldutils",
 ]
